@@ -1,3 +1,4 @@
+import hashlib
 import re
 import sys
 import types
@@ -5,6 +6,7 @@ import warnings
 from collections import defaultdict
 from collections.abc import Generator
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from pickle import UnpicklingError
 from typing import Any, Literal, overload
@@ -158,7 +160,9 @@ def fake_fairseq_dictionary() -> Generator[None, None, None]:
 def load_state_dict_from_remote_or_local(path_or_url: str | Path) -> dict[str, torch.Tensor]:
     if not Path(path_or_url).is_file() and not str(path_or_url).startswith(("http://", "https://")):
         raise FileNotFoundError(path_or_url)
-    loader = torch.load if Path(path_or_url).is_file() else load_state_dict_from_url
+    url_hash = hashlib.sha256(str(path_or_url).encode()).hexdigest()[:16]
+    file_name = f"{Path(path_or_url).stem}_{url_hash}{Path(path_or_url).suffix}"
+    loader = torch.load if Path(path_or_url).is_file() else partial(load_state_dict_from_url, file_name=file_name)
     try:
         state_dict = loader(str(path_or_url), map_location="cpu", weights_only=True)
     except UnpicklingError:
