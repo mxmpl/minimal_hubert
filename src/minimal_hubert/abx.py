@@ -1,8 +1,9 @@
+import json
+import math
 from collections.abc import Iterable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import orjson
 import torch
 from fastabx import zerospeech_abx
 from filelock import FileLock
@@ -63,9 +64,10 @@ def compute_and_save_abx(
             this_features = Path(features) / str(layer)
             for speaker in ("within", "across"):
                 score = zerospeech_abx(item, this_features, max_size_group=10, max_x_across=5, speaker=speaker)
+                score = score if math.isfinite(score) else None  # NaN/inf are not valid JSON: write null instead
                 result = {"item": item_name, "layer": layer, "speaker": speaker, "score": score}
-                with lock, Path(output).open("ab") as f:
-                    f.write(orjson.dumps(result, option=orjson.OPT_APPEND_NEWLINE))
+                with lock, Path(output).open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(result, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

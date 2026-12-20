@@ -146,7 +146,7 @@ def fake_fairseq_dictionary() -> Generator[None, None, None]:
         sys.modules.setdefault("fairseq", types.ModuleType("fairseq"))
         sys.modules.setdefault("fairseq.data", types.ModuleType("fairseq.data"))
         m = types.ModuleType("fairseq.data.dictionary")
-        m.Dictionary = type("Dictionary", (), {})  # ty: ignore[unresolved-attribute]
+        m.Dictionary = type("Dictionary", (), {})  # ty: ignore[missing-attribute]
         sys.modules["fairseq.data.dictionary"] = m
         yield
     finally:
@@ -180,6 +180,7 @@ def export_state_dict_to_hf(state_dict: dict[str, Tensor]) -> dict[str, Tensor]:
 
     Returns:
         The minimal_hubert state_dict converted to HuggingFace format.
+
     """
     new_state_dict: dict[str, Tensor] = {}
     for key, tensor in state_dict.items():

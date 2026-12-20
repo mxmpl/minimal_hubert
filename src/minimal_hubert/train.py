@@ -45,7 +45,7 @@ class LinearDecayLRScheduler(LRScheduler):
         return [base_lr * pct_remaining for base_lr in self.base_lrs]
 
 
-def train(cfg: Config) -> None:  # ruff: ignore[too-many-locals]
+def train(cfg: Config) -> None:
     with ExitStack() as stack:
         logger.info("Starting job")
         setup_training(cfg.run.random_seed, use_deterministic=cfg.run.use_deterministic)
@@ -96,7 +96,7 @@ def train(cfg: Config) -> None:  # ruff: ignore[too-many-locals]
         pbar = stack.enter_context(tqdm(total=cfg.optimizer.max_steps, initial=step, disable=not is_main))
         while step < cfg.optimizer.max_steps:
             epoch += 1
-            loader.batch_sampler.set_epoch(epoch)  # ty: ignore[unresolved-attribute]
+            loader.batch_sampler.set_epoch(epoch)  # ty: ignore[missing-attribute]
             logger.info("Starting epoch %s", epoch)
             for waveforms, labels, attn_mask, mask in loader:
                 if step >= cfg.optimizer.max_steps:

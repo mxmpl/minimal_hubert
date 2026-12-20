@@ -20,7 +20,9 @@ def torchaudio_hubert(device: torch.device) -> ReferenceHuBERT:
 
 @pytest.fixture(scope="module")
 def num_classes(torchaudio_hubert: ReferenceHuBERT) -> int:
-    return torchaudio_hubert.logit_generator.label_embeddings.size(0)
+    label_embeddings = torchaudio_hubert.logit_generator.label_embeddings
+    assert isinstance(label_embeddings, Tensor)
+    return label_embeddings.size(0)
 
 
 @pytest.fixture(scope="module")
@@ -91,6 +93,7 @@ def torchaudio_hubert_loss(
 
     Returns:
         The loss as defined in the torchaudio repository.
+
     """
     loss = feature_penalty * feature_weight * logit_m.shape[0]
     target_m = torch.zeros(logit_m.shape[0], dtype=torch.long, device=logit_m.device)
@@ -114,7 +117,9 @@ def test_torchaudio_loss(
 ) -> None:
     waveforms = waveforms.to(device)
     torchaudio_copy = deepcopy(torchaudio_hubert)
-    torchaudio_copy.mask_generator = DummyMaskGenerator(torchaudio_copy.mask_generator.mask_embedding)
+    mask_embedding = torchaudio_copy.mask_generator.mask_embedding
+    assert isinstance(mask_embedding, nn.Parameter)
+    torchaudio_copy.mask_generator = DummyMaskGenerator(mask_embedding)
     shape = (waveforms.size(0), my_hubert.feature_extractor(waveforms).shape[1])
     labels = torch.randint(0, num_classes, shape, device=waveforms.device)
     mask = get_mask(shape).to(waveforms.device)

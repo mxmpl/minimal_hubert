@@ -1,6 +1,6 @@
+import json
 from pathlib import Path
 
-import orjson
 import torch
 from filelock import FileLock
 from sklearn.cluster import MiniBatchKMeans
@@ -14,18 +14,18 @@ def transcribe(root: str | Path, kmeans: MiniBatchKMeans, jsonl: str | Path, *, 
     jsonl = Path(jsonl)
     files = split_for_distributed(sorted(root.rglob("*.pt")))
     lock = FileLock(f"{jsonl}.lock")
-    buffer: list[bytes] = []
+    buffer: list[str] = []
 
     def flush() -> None:
         if not buffer:
             return
-        with lock, jsonl.open("ab") as f:
-            f.write(b"".join(buffer))
+        with lock, jsonl.open("a", encoding="utf-8") as f:
+            f.write("".join(buffer))
         buffer.clear()
 
     for path in tqdm(files):
         units = kmeans.predict(torch.load(path).numpy()).tolist()
-        buffer.append(orjson.dumps({"fileid": path.stem, "units": units}, option=orjson.OPT_APPEND_NEWLINE))
+        buffer.append(json.dumps({"fileid": path.stem, "units": units}, separators=(",", ":")) + "\n")
         if len(buffer) >= flush_every:
             flush()
     flush()

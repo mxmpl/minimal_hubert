@@ -1,7 +1,8 @@
+import json
 import logging
+import math
 from pathlib import Path
 
-import orjson
 import polars as pl
 import torch
 from spidr.checkpoint import find_checkpoints
@@ -18,7 +19,12 @@ logger = logging.getLogger()
 
 
 @torch.no_grad()
-def validate(model: HuBERTPretrain, loader: DataLoader, device: torch.device, dtype: torch.dtype) -> dict[str, float]:
+def validate(
+    model: HuBERTPretrain,
+    loader: DataLoader,
+    device: torch.device,
+    dtype: torch.dtype,
+) -> dict[str, float | None]:
     model.eval()
     total_loss = torch.zeros(1, device=device)
     total_feature_loss = torch.zeros(1, device=device)
@@ -35,7 +41,8 @@ def validate(model: HuBERTPretrain, loader: DataLoader, device: torch.device, dt
         total_feature_loss += outputs["feature_loss"]
     total_loss /= len(loader)
     total_feature_loss /= len(loader)
-    return {"loss": total_loss.item(), "feature_loss": total_feature_loss.item()}
+    losses = {"loss": total_loss.item(), "feature_loss": total_feature_loss.item()}
+    return {k: v if math.isfinite(v) else None for k, v in losses.items()}
 
 
 def validate_all_checkpoints(manifest: str, checkpoints: str | Path, output: str | Path, *, seed: int = 0) -> None:
@@ -49,8 +56,8 @@ def validate_all_checkpoints(manifest: str, checkpoints: str | Path, output: str
         loader = build_dataloader_with_labels(hubert_data_config(manifest), MaskingConfig())
         model = HuBERTPretrain.from_pretrained(path).to(device)
         losses = validate(model, loader, device, dtype)
-        with Path(output).open("ab") as f:
-            f.write(orjson.dumps({"name": path.stem} | losses, option=orjson.OPT_APPEND_NEWLINE))
+        with Path(output).open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"name": path.stem} | losses, separators=(",", ":")) + "\n")
 
 
 def find_and_symlink_best_checkpoint(checkpoints: str | Path, validation: str | Path) -> None:

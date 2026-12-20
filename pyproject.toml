@@ -9,11 +9,10 @@ dependencies = [
   "fastabx>=0.6.1",
   "filelock>=3.20.2",
   "huggingface-hub>=1.11.0",
-  "orjson>=3.11.5",
   "polars>=1.40.0",
   "safetensors>=0.7.0",
   "scikit-learn>=1.8.0",
-  "spidr[train]>=0.2.0",
+  "spidr[train]>=0.3.0",
   "torch>=2.12.1",
   "torchaudio>=2.11.0",
   "torchcodec>=0.14.0",
@@ -52,16 +51,15 @@ select = [
   "complexity",
   "performance",
   "style",
-  "pedantic",
   "formatting",
-  "security",
+  "pedantic",
+  "too-many-positional-parameters",
+  "too-many-statements",
 ]
 ignore = [
+  "incorrect-blank-line-before-class-docstring",
   "missing-trailing-comma",
-  "CPY",  # flake8-copyright
-  "D",  # pydocstyle
-  "S",  # flake8-bandit
-  "TRY",  # tryceratops
+  "multiline-docstring-summary-on-first-line",
 ]
 
 [tool.ruff.lint.pylint]

@@ -1,6 +1,6 @@
+import json
 from pathlib import Path
 
-import orjson
 import torch
 from spidr.config import DEFAULT_CONV_LAYER_CONFIG, DataConfig, MaskingConfig
 from spidr.data.dataset import (
@@ -21,14 +21,14 @@ from torch.utils.data import DataLoader
 
 
 class SpeechDatasetWithLabelsFromArchive(SpeechDatasetFromArchive):
-    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:  # ty: ignore[invalid-method-override]
+    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:  # ty: ignore[incompatible-method-override]
         waveform = super().__getitem__(index)
         labels = self.manifest[index, "units"]
         return waveform, torch.tensor(labels)
 
 
 class SpeechDatasetWithLabelsFromFiles(SpeechDatasetFromFiles):
-    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:  # ty: ignore[invalid-method-override]
+    def __getitem__(self, index: int) -> tuple[Tensor, Tensor]:  # ty: ignore[incompatible-method-override]
         waveform = super().__getitem__(index)
         labels = self.manifest[index, "units"]
         return waveform, torch.tensor(labels)
@@ -37,7 +37,7 @@ class SpeechDatasetWithLabelsFromFiles(SpeechDatasetFromFiles):
 def speech_dataset_with_labels(manifest_path: Path | str, *, normalize: bool) -> SpeechDataset:
     with Path(manifest_path).open("r", encoding="utf-8") as f:
         header = f.readline()
-    columns = set(orjson.loads(header)) if Path(manifest_path).suffix == ".jsonl" else set(header.strip().split(","))
+    columns = set(json.loads(header)) if Path(manifest_path).suffix == ".jsonl" else set(header.strip().split(","))
     if {"fileid", "path", "num_samples", "archive", "byte_offset", "byte_size"}.issubset(columns):
         return SpeechDatasetWithLabelsFromArchive(manifest_path, normalize=normalize)
     return SpeechDatasetWithLabelsFromFiles(manifest_path, normalize=normalize)
@@ -68,7 +68,7 @@ def crop_audio_and_labels(
 
 
 class SpeechWithLabelsCollatorWithMasking(SpeechCollatorWithMasking):
-    def __call__(self, batch: list[tuple[Tensor, Tensor]]) -> tuple[Tensor, Tensor, Tensor | None, Tensor | None]:  # ty: ignore[invalid-method-override]
+    def __call__(self, batch: list[tuple[Tensor, Tensor]]) -> tuple[Tensor, Tensor, Tensor | None, Tensor]:  # ty: ignore[incompatible-method-override]
         num_samples = max(len(wav) for wav, _ in batch) if self.enable_padding else min(len(wav) for wav, _ in batch)
         wavs_labels_len = [
             crop_audio_and_labels(wav, label, num_samples, self.max_sample_size, rand_crop=self.rand_crop)

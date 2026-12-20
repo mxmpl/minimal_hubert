@@ -2,17 +2,17 @@ exclude = "uv.lock"
 
 [[repos]]
 repo = "https://github.com/zizmorcore/zizmor-pre-commit"
-rev = "v1.30.0"
+rev = "v1.32.0"
 hooks = [{ id = "zizmor" }]
 
 [[repos]]
 repo = "https://github.com/crate-ci/typos"
-rev = "v1.50.1"
+rev = "v1.52.2"
 hooks = [{ id = "typos" }]
 
 [[repos]]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
-rev = "v1.5.2"
+rev = "v1.11.3"
 hooks = [
   { id = "tombi-format" },
   { id = "tombi-lint" },
@@ -20,7 +20,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/ruff-pre-commit"
-rev = "v0.16.6"
+rev = "v0.17.8"
 hooks = [
   { id = "ruff-check", args = ["--fix"] },
   { id = "ruff-format" },
@@ -28,8 +28,13 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/astral-sh/uv-pre-commit"
-rev = "0.12.10"
+rev = "0.14.0"
 hooks = [
   { id = "uv-lock" },
   { id = "uv-audit" },
 ]
+
+[[repos]]
+repo = "https://github.com/astral-sh/ty-pre-commit"
+rev = "v1.5.0"
+hooks = [{ id = "ty", args = ["--all-groups"] }]

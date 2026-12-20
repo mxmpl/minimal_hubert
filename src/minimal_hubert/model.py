@@ -26,7 +26,7 @@ from .compatibility import _LOGIT_TEMPERATURE, Size, convert_hubert_state_dict, 
 from .config import HuBERTConfig
 
 
-# ruff: disable[unused-function-argument, boolean-type-hint-positional-argument]
+# ruff: disable[unused-function-parameter]
 def load_state_dict_pre_hook(
     module: nn.Module,
     state_dict: OrderedDict,
@@ -43,7 +43,7 @@ def load_state_dict_pre_hook(
     state_dict.update(new_sd)
 
 
-# ruff: enable[unused-function-argument, boolean-type-hint-positional-argument]
+# ruff: enable[unused-function-parameter]
 
 
 class LogitGenerator(nn.Module):
@@ -163,7 +163,7 @@ class HuBERT(nn.Module, PyTorchModelHubMixin):
                     **model_kwargs,
                 )
             # Not in the cache: fall back to downloading
-            except Exception:  # ruff: ignore[blind-except]
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception, try-except-pass]
                 pass
         try:
             return super().from_pretrained(
@@ -196,7 +196,7 @@ class HuBERTPretrain(HuBERT):
         self.mask_embedding = nn.Parameter(torch.FloatTensor(encoder_embed_dim))
         nn.init.uniform_(self.mask_embedding)
 
-    def forward(  # ty: ignore[invalid-method-override]
+    def forward(  # ty: ignore[incompatible-method-override]
         self,
         waveforms: Tensor,
         labels: Tensor,
